@@ -99,8 +99,9 @@ class GoogleAuthHelper {
       $ch = curl_init();
       curl_setopt($ch, CURLOPT_URL, $this->googleUserInfoUrl);
       curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-      curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, FALSE);
+      curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, $this->highSecurity);
       curl_setopt($ch, CURLOPT_HTTPHEADER, array('Authorization: Bearer ' . $access_token));
+      if ($this->highSecurity) curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
       $data = json_decode(curl_exec($ch), true);
       $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
       if ($http_code != 200) $data['error'] = "Error: http $http_code";
