@@ -13,13 +13,14 @@ class CsvFile {
    function __construct() {
    }
 
-   public function loadfile(string $filename, bool $debug=false): bool {
+   public function loadfile(string $filename, bool $debug=false, string $sep=""): bool {
       $fp = fopen($filename, "r");
       if ($fp    === false)  { $this->errorMessage = "Cannot find file $filename";     return false; }
       $line1 = fgets($fp);
       if ($line1 === false)  { $this->errorMessage = "Unable to read file $filename";  return false; }
       $this->isTsv = Str::contains($line1, "\t");
-      $separator = $this->isTsv ? "\t" : ",";
+      if ($sep != "") $separator = $sep;
+      else            $separator = $this->isTsv ? "\t" : ",";
       rewind($fp);
 
       $this->keys = fgetcsv($fp, 0, $separator);
