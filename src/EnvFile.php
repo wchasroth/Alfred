@@ -18,17 +18,27 @@
 
             $envFile = $dir . "/$filename";
             if (file_exists($envFile)) {
-               foreach (file($envFile) as $line) {
-                  $line = trim($line);
-                  if (! Str::startsWith($line, "#")  &&  Str::contains($line, "=")) {
-                     $key              = Str::substringBefore($line, "=");
-                     $this->dict[$key] = Str::substringAfter ($line, "=");
-                  }
-               }
+               $this->loadFile($envFile);
                return;
             }
          }
+
+         $envdir = getenv("ENVDIR");
+         if ($envdir !== false) {
+            $this->loadFile("$envdir/$filename");
+            return;
+         }
          $this->error = "Could not find file $filename";
+      }
+
+      private function loadFile(string $filepath): void {
+         foreach (file($filepath) as $line) {
+            $line = trim($line);
+            if (! Str::startsWith($line, "#")  &&  Str::contains($line, "=")) {
+               $key              = Str::substringBefore($line, "=");
+               $this->dict[$key] = Str::substringAfter ($line, "=");
+            }
+         }
       }
 
       public function get(string $key):  string {

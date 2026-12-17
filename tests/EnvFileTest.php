@@ -35,6 +35,19 @@
       }
 
       #[Test]
+      public function shouldReadEnvVars_usingENVDIR_variable(): void {
+         $dir = str_replace("\\", "/", getcwd()) . "/_testdir";
+         mkdir ($dir, 0755, true);
+         file_put_contents("$dir/.testenv", "hi=goodbye\n");
+         putenv("ENVDIR=$dir");
+         $env = new EnvFile(".testenv");
+         unlink("$dir/.testenv");
+         rmdir ($dir);
+
+         self::assertSame ("goodbye", $env->get('hi'));
+      }
+
+      #[Test]
       public function shouldGetError_whenNoEnvFileFound(): void {
          $env = new EnvFile(".env");
          self::assertSame ("Could not find file .env", $env->getError());
